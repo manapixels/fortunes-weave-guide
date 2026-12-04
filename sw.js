@@ -1,6 +1,6 @@
 /* Offline service worker for Fortune's Weave Guide.
    Bump VERSION whenever any precached file changes; old caches are deleted on activate. */
-const VERSION = 'fw-guide-v1';
+const VERSION = 'fw-guide-v2';
 const PRECACHE = [
   './',
   'index.html',
