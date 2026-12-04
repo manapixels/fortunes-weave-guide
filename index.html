@@ -49,7 +49,11 @@ button,input,select{font:inherit;color:inherit}
 main{max-width:1240px;margin:0 auto;padding:14px max(4vw,12px) 60px}
 .view[hidden]{display:none}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
-.bar input[type=search]{flex:1 1 220px;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);min-height:44px}
+.sf{position:relative;display:flex;flex:1 1 220px}
+.bar input[type=search]{flex:1 1 auto;width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);min-height:44px}
+.kb{display:none}
+@media (pointer:fine){.kb{display:block;position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;font:700 11.5px/1 "Nunito Sans",system-ui,sans-serif;color:var(--mut);background:var(--chip);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:4px 6px}
+.sf input[type=search]{padding-right:68px}.sf input:focus+.kb,.sf input:not(:placeholder-shown)+.kb{display:none}}
 .tog{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);min-height:44px;cursor:pointer}
 .tog input{width:20px;height:20px;accent-color:var(--cr)}
 .roster{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scroll-snap-type:x proximity}
@@ -82,7 +86,7 @@ h3{font-size:22px;margin:4px 0 8px}
 </style>
 <main>
 <section class="view" id="v-units">
-<div class="bar"><input type="search" id="q" placeholder="Find a unit…" aria-label="Find a unit"><label class="tog"><input type="checkbox" id="strict"> Hide single-source &amp; reader reports</label></div>
+<div class="bar"><span class="sf"><input type="search" id="q" placeholder="Find a unit…" aria-label="Find a unit"><kbd class="kb" aria-hidden="true">Ctrl /</kbd></span><label class="tog"><input type="checkbox" id="strict"> Hide single-source &amp; reader reports</label></div>
 <div class="roster" id="roster" role="toolbar" aria-label="Units"></div>
 <div class="grid2">
 <div class="card who" id="who"></div>
@@ -114,7 +118,7 @@ h3{font-size:22px;margin:4px 0 8px}
 </style>
 
 <section class="view" id="v-gifts" hidden>
-<div class="bar"><input type="search" id="gq" placeholder="Find a gift or unit…" aria-label="Find a gift"><select id="gsort" aria-label="Sort" style="min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px"><option value="L">Most loved</option><option value="A">A–Z</option><option value="T">Most liked overall</option></select></div>
+<div class="bar"><span class="sf"><input type="search" id="gq" placeholder="Find a gift or unit…" aria-label="Find a gift"><kbd class="kb" aria-hidden="true">Ctrl /</kbd></span><select id="gsort" aria-label="Sort" style="min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px"><option value="L">Most loved</option><option value="A">A–Z</option><option value="T">Most liked overall</option></select></div>
 <div class="roster" id="cats"></div>
 <div id="glist" class="gcols"></div>
 </section>
@@ -145,8 +149,11 @@ h3{font-size:22px;margin:4px 0 8px}
 </style>
 
 <section class="view" id="v-raven" hidden>
-<p class="alt" style="margin:0 0 10px">Already at the Perch? <button type="button" id="rjump">Jump to the answer finder ↓</button></p>
-<div class="card rv" style="max-width:820px">
+<h3 style="margin:2px 0 8px">Answer finder</h3>
+<div class="bar"><span class="sf"><input type="search" id="rq" placeholder="Unit name, or a word from their line…" aria-label="Find a unit or line"><kbd class="kb" aria-hidden="true">Ctrl /</kbd></span></div>
+<div class="roster" id="rroster" role="toolbar" aria-label="Units at the Perch"></div>
+<div class="card" id="rlines"></div>
+<div class="card rv" style="margin-top:18px">
 <h3>Rewards</h3>
 <div class="tier L"><h4><span class="arr">▲▲</span>Perfect Bird Time</h4><p>Each visit, the unit says three lines. Get all three right for a bigger Support gain than a normal feeding. Wrong answers still add some Support, just less.</p></div>
 <div class="tier Li"><h4><span class="arr">△</span>Support Salvation</h4><p>Higher Support with Eshmel makes these more likely to trigger later in the story:</p><ul class="rvl"><li><b>White Wings of Protection</b>: on a battle map, Eshmel blocks a lethal attack.</li><li><b>Flying Bright Spear</b>: in a clash, when your HP is critical, Eshmel wipes out the enemy party.</li></ul></div>
@@ -155,13 +162,9 @@ h3{font-size:22px;margin:4px 0 8px}
 <h3 style="margin-top:14px">Switching Flame Lords</h3>
 <p>Choose <b>Obelisk Chamber</b> at the Pale Raven. Progress on your current route is saved. The new route has no Perch until its own Chapter 4, which takes about 2–3 hours (GameTyrant). Finish Part 1 of a route first if you want to keep its map unlocks and side-quest rewards.</p>
 </div>
-<h3 style="margin:18px 0 8px" id="rfind">Answer finder</h3>
-<div class="bar"><input type="search" id="rq" placeholder="Unit name, or a word from their line…" aria-label="Find a unit or line"></div>
-<div class="roster" id="rroster" role="toolbar" aria-label="Units at the Perch"></div>
-<div class="card" id="rlines"></div>
 </section>
 <style>
-#rfind{scroll-margin-top:56px}.rv h3{font-size:22px;margin:4px 0 8px}.rv h3+p,.rv p{margin:0 0 8px}.rv .tier p{margin:0;font-size:14.5px}
+.rv h3{font-size:22px;margin:4px 0 8px}.rv h3+p,.rv p{margin:0 0 8px}.rv .tier p{margin:0;font-size:14.5px}
 .rvl{margin:0 0 10px;padding-inline-start:20px;display:grid;gap:4px}.rvl li{padding-inline-start:2px}
 .roster button.fl{border-color:var(--gold)}.roster i.sep{flex:none;width:1px;background:var(--line);margin:4px 2px}
 .ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
@@ -314,13 +317,24 @@ function raven(){
   $('rlines').innerHTML=`<h2 style="font-size:clamp(26px,5vw,34px)">${esc(rcur)}</h2><div class="meta">${c.f?'Flame Lord · always at the Perch':'Recruit first'} · ${c.p.length} possible lines, 3 per visit${c.one?' · KeenGamer only':''}</div>`+c.p.map(([cue,r])=>`<div class="ln"><span>${esc(cue)}</span>${ansHTML(r)}</div>`).join('')+`<p class="guides" style="margin:10px 0 0">The lines are paraphrased. Match the topic, then pick the highlighted reaction. Teal marks a rare reaction that only some units have.</p>`;
 }
 $('rroster').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b)return;rcur=b.dataset.r;store.set('fw-raven',rcur);$('rq').value='';raven()});
-$('rjump').addEventListener('click',()=>{$('rfind').scrollIntoView({block:'start'});$('rq').focus({preventScroll:true})});
 $('rq').addEventListener('input',()=>{const q=$('rq').value.trim().toLowerCase();const m=RN.filter(n=>n.toLowerCase().startsWith(q));if(q&&m.length===1){rcur=m[0];store.set('fw-raven',rcur)}raven()});
 
 /* routing */
 const VIEWS=['units','gifts','classes','raven','notes'];
 function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'units';for(const x of VIEWS){$('v-'+x).hidden=x!==v}for(const a of document.querySelectorAll('.tabs a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v),a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
 addEventListener('hashchange',route);
+const SEARCH={units:'q',gifts:'gq',raven:'rq'};
+const curView=()=>VIEWS.find(x=>!$('v-'+x).hidden);
+function focusSearch(id){const el=$(id);el.focus({preventScroll:true});
+  const navH=document.querySelector('.tabs').getBoundingClientRect().bottom, r=el.getBoundingClientRect();
+  if(r.top<navH+6||r.bottom>innerHeight)scrollBy(0,r.top-navH-10)}
+/* Tapping a tab: route now (inside the tap, so phones open the keyboard) and focus that view's search. */
+document.querySelector('.tabs').addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const v=a.getAttribute('href').slice(1);
+  if(location.hash!=='#'+v)history.pushState(null,'','#'+v);route();if(SEARCH[v])focusSearch(SEARCH[v]);e.preventDefault()});
+const MAC=/Mac|iPhone|iPad/.test(navigator.userAgentData?.platform||navigator.platform||'');
+if(MAC)for(const k of document.querySelectorAll('.kb'))k.textContent='⌘ /';
+addEventListener('keydown',e=>{if(!(MAC?e.metaKey:e.ctrlKey)||e.altKey||!(e.key==='/'||e.code==='Slash'))return;e.preventDefault();
+  let v=curView();if(!SEARCH[v]){v='units';history.pushState(null,'','#units');route()}const el=$(SEARCH[v]);focusSearch(SEARCH[v]);el.select()});
 renderUnit();gifts();classes();raven();route();
 }
 </script>
