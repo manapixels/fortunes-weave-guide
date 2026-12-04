@@ -1,10 +1,11 @@
 /* Offline service worker for Fortune's Weave Guide.
    Bump VERSION whenever any precached file changes; old caches are deleted on activate. */
-const VERSION = 'fw-guide-v4';
+const VERSION = 'fw-guide-v5';
 const PRECACHE = [
   './',
   'index.html',
   'manifest.webmanifest',
+  'map/dagda.json',
   'fonts/fonts.css',
   'fonts/marcellus-latin.woff2',
   'fonts/marcellus-latin-ext.woff2',

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fortune's Weave Gifts &amp; Classes</title>
-<meta name="description" content="Offline field guide to Fire Emblem Fortune's Weave gifts, classes and Pale Raven Bird Time answers.">
+<meta name="description" content="Offline field guide to Fire Emblem Fortune's Weave gifts, class builds, a map of Dagda and Pale Raven Bird Time answers.">
 <meta name="theme-color" content="#6d1424" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#4a0f1b" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -41,9 +41,9 @@ button,input,select{font:inherit;color:inherit}
 <header class="top">
 <svg class="weave" aria-hidden="true"><defs><pattern id="wv" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="12" height="6" fill="#e3b04b"/><rect x="12" y="12" width="12" height="6" fill="#e3b04b"/><rect x="6" y="0" width="6" height="24" fill="#5cc0c9" opacity=".7"/><rect x="18" y="0" width="6" height="12" fill="#5cc0c9" opacity=".7"/></pattern></defs><rect width="100%" height="100%" fill="url(#wv)"/></svg>
 <h1>Fortune's Weave: gifts &amp; class planner</h1>
-<p>Every gift tier for every unit, from four guides cross-checked against each other, plus growth-based class paths and every Pale Raven Bird Time answer.</p>
+<p>Every gift tier for every unit, from four guides cross-checked against each other, plus growth-based class paths, a map of Dagda and every Pale Raven Bird Time answer.</p>
 </header>
-<nav class="tabs" aria-label="Views"><a href="#units">Units</a><a href="#gifts">By gift</a><a href="#classes">Classes</a><a href="#raven">Pale Raven</a><a href="#notes">Sources</a></nav>
+<nav class="tabs" aria-label="Views"><a href="#units">Units</a><a href="#gifts">Gifts</a><a href="#map">Map</a><a href="#raven">Pale Raven</a><a href="#notes">Sources</a></nav>
 
 <style>
 main{max-width:1240px;margin:0 auto;padding:14px max(4vw,12px) 60px}
@@ -132,20 +132,57 @@ h3{font-size:22px;margin:4px 0 8px}
 .cnt{display:flex;gap:10px;font-size:12px;color:var(--mut);margin-top:4px}
 </style>
 
-<section class="view" id="v-classes" hidden>
-<p style="margin:0 0 10px;max-width:70ch">Class growth modifiers are added to a unit's own growth while in that class (KeenGamer data). Unlock rules: Beginner Lv 5, Specialty Lv 20, Advanced Lv 35, Master Lv 45, each with its licence; Divine classes need an item. Tap a unit name to open its build.</p>
-<div class="roster" id="tiers"></div>
-<div class="bar"><label for="csort" style="font-size:14px;color:var(--mut)">Sort by</label><select id="csort" style="min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px"><option value="">Tier, then name</option></select></div>
-<div id="ctab" class="gcols"></div>
+<section class="view" id="v-map" hidden>
+<div class="bar"><span class="sf"><input type="search" id="mq" placeholder="Find a place or material…" aria-label="Find a place or material"><kbd class="kb" aria-hidden="true">Ctrl /</kbd></span></div>
+<div class="roster" id="mroutes" role="toolbar" aria-label="Route"></div>
+<div class="mwrap">
+<div class="mapbox" id="mapbox" tabindex="0" aria-label="Map of Dagda. Drag to pan, pinch or scroll to zoom, arrow keys pan, plus and minus zoom.">
+<svg id="msvg" aria-hidden="true"><g id="mworld"></g><g id="mlabels"></g><g id="mmarks"></g></svg>
+<div class="mzoom"><button type="button" id="mzin" aria-label="Zoom in">+</button><button type="button" id="mzout" aria-label="Zoom out">−</button><button type="button" id="mzfit" aria-label="Show whole map">⤢</button></div>
+<p class="mload" id="mload">Loading map…</p>
+</div>
+<div class="mside">
+<div class="card" id="mres" hidden></div>
+<div class="card" id="mdetail"><p class="empty" style="margin:0">Tap a marker for details. Search above to find a place or where to gather a material.</p></div>
+<div class="card"><div class="mfh"><h3>Show on map</h3><span><button type="button" class="lnk" id="mall">All</button> · <button type="button" class="lnk" id="mnone">None</button></span></div><div id="mcats"></div></div>
+</div>
+</div>
 </section>
 <style>
-.cc h3{font-size:20px;margin:0}.cc .cat{font-size:12px;color:var(--mut);margin-bottom:8px}
-.mods{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;text-align:center;margin-bottom:8px}
-.mods div{background:var(--chip);border-radius:6px;padding:4px 0;font-size:13px;line-height:1.2}.mods small{display:block;font-size:10.5px;color:var(--mut)}
-.mods div.hi{outline:2px solid var(--gold)}
-@media(max-width:380px){.mods{grid-template-columns:repeat(5,minmax(0,1fr))}}
-.pos{color:var(--teal);font-weight:800}.neg{color:var(--cr);font-weight:800}.z{color:var(--mut)}
-.cc p{margin:4px 0;font-size:13.5px}.cc .who2 button{border:0;background:var(--chip);border-radius:6px;padding:4px 8px;margin:2px;font-size:13px;cursor:pointer;min-height:30px}
+:root{--sea:light-dark(#d5e6ea,#14242a);--land:light-dark(#f4efe4,#29242a);--landb:light-dark(#b9ab93,#4a4048);--rgl:light-dark(#d9ccb5,#3d343c);--rtx:light-dark(#8a7a62,#9a8a92)}
+.mwrap{display:grid;gap:12px}
+@media(min-width:900px){.mwrap{grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);align-items:start}.mside{max-height:min(78vh,780px);overflow:auto;padding-right:2px}}
+.mapbox{position:relative;height:min(64svh,560px);min-height:300px;background:var(--sea);border:1px solid var(--line);border-radius:14px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;outline-offset:3px}
+@media(min-width:900px){.mapbox{height:min(78vh,780px)}}
+.mapbox.drag{cursor:grabbing}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mzoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}
+.mzoom button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:22px;line-height:1;cursor:pointer;box-shadow:0 1px 3px #0002}
+.mload{position:absolute;inset:auto 0 45% 0;text-align:center;color:var(--mut);margin:0}
+.mk{cursor:pointer}.mk .hit{fill:transparent}.mk .sh{stroke:var(--card);stroke-width:1.6}
+.mk.sel .sh{stroke:var(--ink);stroke-width:2.6}.mk.dim{opacity:.18}
+.mlab{font:700 12px "Nunito Sans",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.rlab{font:15px Marcellus,Georgia,serif;fill:var(--rtx);letter-spacing:.12em;text-transform:uppercase;pointer-events:none;text-anchor:middle}
+.slab{font:italic 14px Marcellus,Georgia,serif;fill:light-dark(#6c8f99,#5f8791);letter-spacing:.2em;pointer-events:none;text-anchor:middle}
+.mside{display:grid;gap:12px;align-content:start}
+.mside .card h3{font-size:20px;margin:0}
+.mfh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.lnk{border:0;background:none;color:var(--teal);font-weight:800;cursor:pointer;padding:6px 2px;min-height:32px}
+.mcg{margin-top:8px}.mcg h4{margin:0 0 4px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.mcg div{display:flex;flex-wrap:wrap;gap:6px}
+.mc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 10px 5px 7px;min-height:36px;font-size:13.5px;font-weight:600;cursor:pointer}
+.mc svg{width:16px;height:16px;flex:none}.mc .n{font-size:12px}
+.mc[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.mdh h2{font-size:clamp(24px,5vw,32px)}
+.mv{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+.mv h4{margin:0 0 6px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.mf{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 10px;font-size:14px;margin:6px 0}
+.mf dt{font-weight:800}.mf dd{margin:0;display:flex;flex-wrap:wrap;gap:4px}
+.it{background:var(--chip);border-radius:6px;padding:2px 7px;font-size:13px}.it.hit{background:var(--goldbg);outline:1px solid var(--gold)}
+.mr{display:flex;flex-direction:column;gap:2px;max-height:300px;overflow:auto;margin-top:6px}
+.mr button{display:flex;gap:8px;align-items:center;text-align:start;border:0;border-top:1px solid var(--line);background:none;padding:8px 2px;min-height:44px;cursor:pointer;font-size:14px}
+.mr button svg{width:16px;height:16px;flex:none}.mr small{display:block;color:var(--mut);font-size:12px}
+.rt{display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:1px 7px;background:var(--tealbg);color:var(--teal);margin:2px 3px 0 0}
 </style>
 
 <section class="view" id="v-raven" hidden>
@@ -183,6 +220,10 @@ h3{font-size:22px;margin:4px 0 8px}
 <p>Very rare items (Portrait of Yu Phas, Shield Portrait, Ceremonial Spear, Tales of Adventure, Strategy Manuscript, Pegasus Panorama) show up as Loved for many units in in-game testing (NGB, RK) but not in Game8's tables. Rarity seems to bump the reaction. They're safe gifts for almost anyone.</p>
 <p>Class advice combines KeenGamer's character and class growth tables with each unit's boons, banes and personal ability from lum.gg/Game8. It's compared against KeenGamer's, Game8's and fortunesweave.co.uk's picks. Where a guide's pick needs a weapon skill that's the unit's bane, or a mount they can't use, it's flagged. No gift data has been published yet for Eshmel, Klapka or Tahonia.</p>
 <p class="guides">Sources: <a href="https://game8.co/games/Fire-Emblem-Fortunes-Weave/archives/623690">Game8 gift guide</a> · <a href="https://lum.gg/fire-emblem-fortunes-weave/characters/cai">lum.gg unit pages</a> · <a href="https://nightlygamingbinge.com/fire-emblem-fortunes-weave-guides-and-walkthroughs/">Nightly Gaming Binge</a> · <a href="https://raiderking.com/fire-emblem-fortunes-weave-all-loved-gifts-guide/">Raider King</a> · <a href="https://fortunesweave.co.uk/characters">fortunesweave.co.uk</a> · <a href="https://www.keengamer.com/articles/guides/fire-emblem-fortunes-weave-growth-rates-for-all-characters-and-classes/">KeenGamer growth rates</a> · <a href="https://www.keengamer.com/articles/guides/fire-emblem-fortunes-weave-best-class-for-every-character/">KeenGamer best classes</a> · <a href="https://fortunesweave.co.uk/classes">fortunesweave.co.uk classes</a>. Compiled 4 Dec 2026.</p>
+<h3 style="margin-top:18px">Map</h3>
+<p>The map's markers (what is where, region, recommended level, materials, mounts, battalions, shop stock and chest contents) come from Game8's interactive map, last updated 27 Oct 2026. Game8 tracks each route separately. Where a spot's details differ between routes (often the recommended level, or Part 3 chests), the details card shows each version. The map art is our own schematic. Coastlines are simplified and region borders are approximate, drawn from which region each marker belongs to, so use markers rather than borders to judge where a region ends.</p>
+<p>Cross-check: KeenGamer's dungeon list agrees with Game8 on all 32 of its dungeons, matching each one's region, Part 1 level and materials. Game8 adds Warrior's Soulstone to every dungeon and lists one more dungeon, Temple of Balor. Game8 gives no region for Hundred-Hole Cave, so it uses KeenGamer's (Pasithea). Game8 marks its map as a work in progress, and Cai's route has far fewer markers (142) than the others (270–309), so expect gaps there.</p>
+<p class="guides">Sources: <a href="https://game8.co/games/Fire-Emblem-Fortunes-Weave/archives/624208">Game8 interactive map</a> · <a href="https://www.keengamer.com/articles/guides/fire-emblem-fortunes-weave-all-dungeon-locations-guide/">KeenGamer dungeon locations</a>.</p>
 <h3 style="margin-top:18px">Pale Raven</h3>
 <p>Bird Time answers come from KeenGamer's full table. The Flame Lord answers match allthings.how line for line. The recruit answers match GamesHedge for every unit it covers (Alexandra to Ninae), but its page cut off at Noctula. Noctula through Zarcone are tagged "KeenGamer only". The lines here are short paraphrases, not the in-game text. A few units list 8 or 9 lines in every source.</p>
 <p>Where the sources differ or leave gaps: KeenGamer, allthings.how and RPG Site all say once per week. GamesHedge doesn't confirm it. Only RPG Site says feeding costs no turn and "may cost money". Only KeenGamer gives the Chapter 12 end of the Perch window. RPG Site says the Support "takes effect in Part III", and no source gives numbers for the Support gain. No source says the food you pick changes anything. The route-switch details come from GameTyrant alone. The guides cited above for gifts (Game8, lum.gg, fortunesweave.co.uk, Raider King, Nightly Gaming Binge) had no Bird Time table that could be read. Raider King's Pale Raven page blocked access.</p>
@@ -277,24 +318,101 @@ $('cats').addEventListener('click',e=>{const b=e.target.closest('button[data-k]'
 $('gq').addEventListener('input',gifts);$('gsort').addEventListener('change',gifts);
 document.addEventListener('click',e=>{const b=e.target.closest('.nm[data-n]');if(!b)return;cur=b.dataset.n;pick=null;store.set('fw-unit',cur);location.hash='units';renderUnit();scrollTo(0,0)});
 
-/* classes view */
-const ORDER=['Beginner','Specialty','Advanced','Master','Divine'];
-let ctier='Master',csort=null,cdir=-1;
-const recFor={};for(const [n,c] of Object.entries(C)){const r=c.rec;if(!r)continue;for(const p of (r.path||[]))(recFor[p]??=new Set()).add(n);if(r.alt)(recFor[r.alt]??=new Set()).add(n+' (alt)')}
-$('tiers').innerHTML=['All',...ORDER].map(t=>`<button data-t="${t}" aria-pressed="${t===ctier}">${t}</button>`).join('');
-$('csort').innerHTML+=ST.map((s,i)=>`<option value="${i}">Highest ${s} bonus</option>`).join('');
-function classes(){
-  let rows=Object.entries(CL).filter(([n,v])=>v[0]!=='Pre'&&(ctier==='All'||v[0]===ctier));
-  if(csort!==null) rows.sort((a,b)=>(b[1][1][csort]-a[1][1][csort])||a[0].localeCompare(b[0]));
-  else rows.sort((a,b)=>ORDER.indexOf(a[1][0])-ORDER.indexOf(b[1][0])||a[0].localeCompare(b[0]));
-  $('ctab').innerHTML=rows.map(([n,v])=>{const who=[...(recFor[n]||[])].sort();
-    return `<article class="card cc"><h3>${esc(n)}</h3><div class="cat">${esc(v[0])}${v[2].length?' · needs '+esc(v[2].join(', ')):''}</div>
-    <div class="mods">${v[1].map((x,i)=>`<div class="${csort===i?'hi':''}"><small>${ST[i]}</small><span class="${x>0?'pos':x<0?'neg':'z'}">${x>0?'+':''}${x}</span></div>`).join('')}</div>
-    <p class="who2"><b style="font-size:12px">Recommended here for:</b> ${who.map(x=>`<button data-n="${esc(x.replace(' (alt)',''))}">${esc(x)}</button>`).join('')||'<span class="z">—</span>'}</p></article>`}).join('');
+/* map view */
+const MCAT={Base:['Locations','#8e1b2e','o'],Settlement:['Locations','#c08a1c','o'],Temple:['Locations','#7a4bb0','o'],Dungeon:['Locations','#3d3540','o'],Posthouse:['Locations','#1f6f78','o'],
+  Ornius:['Animals','#c2571a','d'],Horse:['Animals','#8a5a2b','d'],Pegasus:['Animals','#4f7fd1','d'],Bau:['Animals','#5f8a2e','d'],
+  Vegetable:['Searches','#3f9142','s'],Fish:['Searches','#2f7fc0','s'],Ore:['Searches','#7d7d8a','s'],Loot:['Searches','#d1a21e','s'],
+  Checkpoint:['Misc.','#c23a50','t'],Fortress:['Misc.','#6d1424','t'],Feast:['Misc.','#e07b39','q'],'Empty Plot':['Misc.','#9a8f6a','q']};
+const MGROUPS=['Locations','Animals','Searches','Misc.'];
+const shapeD=(s,r)=>s==='d'?`M0 ${-r}L${r} 0L0 ${r}L${-r} 0Z`:s==='t'?`M0 ${-r}L${r*.95} ${r*.75}L${-r*.95} ${r*.75}Z`:s==='q'?`M${-r*.8} ${-r*.8}H${r*.8}V${r*.8}H${-r*.8}Z`:`M${-r} 0A${r} ${r} 0 1 0 ${r} 0A${r} ${r} 0 1 0 ${-r} 0Z`;
+const mR=t=>t==='Base'?8.5:MCAT[t][0]==='Locations'?7:MCAT[t][2]==='s'?5:6;
+const swatch=t=>`<svg viewBox="-9 -9 18 18" aria-hidden="true"><path d="${shapeD(MCAT[t][2],7)}" fill="${MCAT[t][1]}"/></svg>`;
+const SVGNS='http://www.w3.org/2000/svg';
+let MD=null, mroute=store.get('fw-mroute','all'), mhide=new Set(JSON.parse(store.get('fw-mhide','[]'))), msel=-1, mq='', mloading=false;
+const mv={k:1,tx:0,ty:0,W:0,H:0}; let mfitK=1, mfitted=false, mraf=0, mmarks=[], mlabs=[];
+const inRoute=(p)=>mroute==='all'||p.v.some(v=>v.a.includes(+mroute));
+const vars=p=>mroute==='all'?p.v:p.v.filter(v=>v.a.includes(+mroute));
+function itemsOf(v){const o=[];for(const [k,l] of [['g','Gather'],['m','Mount'],['b','Battalion']])for(const x of v[k]||[])o.push([x,l]);
+  if(v.sh){for(const x of v.sh.i)o.push([x,'Shop']);for(const x of v.sh.w)o.push([x,'Shop'])}for(const c of v.ch||[]){for(const x of c.i)o.push([x,c.p+' chest']);for(const x of c.w)o.push([x,c.p+' chest'])}return o}
+function mmatch(p){if(!mq)return null;if(p.n.toLowerCase().includes(mq))return '';for(const v of vars(p))for(const [x,l] of itemsOf(v))if(x.toLowerCase().includes(mq))return x+' ('+l.toLowerCase()+')';return null}
+function mapInit(){
+  if(MD||mloading)return; mloading=true;
+  fetch('map/dagda.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{MD=d;$('mload').remove();mbuild();mfit();mcats();mroutes();mrender()})
+    .catch(()=>{mloading=false;$('mload').textContent='The map could not load. Check your connection and open this tab again.'});
 }
-$('tiers').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;ctier=b.dataset.t;for(const x of $('tiers').children)x.setAttribute('aria-pressed',x.dataset.t===ctier);classes()});
-$('csort').addEventListener('change',e=>{csort=e.target.value===''?null:+e.target.value;classes()});
-document.addEventListener('click',e=>{const b=e.target.closest('.cc .who2 button[data-n]');if(!b)return;cur=b.dataset.n;pick=null;store.set('fw-unit',cur);location.hash='units';renderUnit();scrollTo(0,0)});
+function mbuild(){
+  const w=$('mworld'); const tints=['light-dark(#efe7d6,#2d272d)','light-dark(#e9eedb,#272b27)','light-dark(#f3e9df,#2f2729)','light-dark(#e6ece6,#262b2b)'];
+  let h=`<defs><clipPath id="mclip"><path d="${MD.land}"/></clipPath></defs><path d="${MD.land}" fill="var(--land)" stroke="var(--landb)" stroke-width="1.4" vector-effect="non-scaling-stroke"/>`;
+  h+='<g clip-path="url(#mclip)">';MD.regions.forEach((r,i)=>{h+=`<path d="${r.d}" fill="${r.n==='Nysiades'?'light-dark(#efe0bd,#3a3122)':tints[i%4]}" stroke="var(--rgl)" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`});h+='</g>';
+  h+=`<path d="${MD.land}" fill="none" stroke="var(--landb)" stroke-width="1.4" vector-effect="non-scaling-stroke"/>`;
+  w.innerHTML=h;
+  const L=$('mlabels'); mlabs=[];
+  for(const r of MD.regions){const t=document.createElementNS(SVGNS,'text');t.setAttribute('class','rlab');t.textContent=r.n;L.append(t);mlabs.push([t,r.lx,r.ly,0])}
+  for(const s of MD.seas){const t=document.createElementNS(SVGNS,'text');t.setAttribute('class','slab');t.textContent=s.n;L.append(t);mlabs.push([t,s.lx,s.ly,0])}
+  const M=$('mmarks'); mmarks=[];
+  const order=MD.places.map((p,i)=>i).sort((a,b)=>mR(MD.places[a].t)-mR(MD.places[b].t));
+  for(const i of order){const p=MD.places[i];const g=document.createElementNS(SVGNS,'g');g.setAttribute('class','mk');g.dataset.i=i;
+    g.innerHTML=`<circle class="hit" r="13"/><path class="sh" d="${shapeD(MCAT[p.t][2],mR(p.t))}" fill="${MCAT[p.t][1]}"/>`;M.append(g);
+    let lab=null;if(['Base','Temple','Settlement'].includes(p.t)){lab=document.createElementNS(SVGNS,'text');lab.setAttribute('class','mlab');lab.textContent=p.n;L.append(lab)}
+    mmarks[i]={g,lab,p}}
+}
+function msize(){const b=$('mapbox').getBoundingClientRect();const W=b.width,H=b.height;if(!W||!H)return false;if(mv.W&&(mv.W!==W||mv.H!==H)){mv.tx+=(W-mv.W)/2;mv.ty+=(H-mv.H)/2}mv.W=W;mv.H=H;mfitK=Math.min(W/236,H/220);return true}
+function mfit(){if(!msize())return;mfitted=true;mv.k=mfitK;mv.tx=mv.W/2-128*mv.k;mv.ty=mv.H/2-128*mv.k;mdraw()}
+function mclamp(){mv.k=Math.max(mfitK*.85,Math.min(mfitK*14,mv.k));const m=60;mv.tx=Math.min(mv.W-m,Math.max(m-256*mv.k,mv.tx));mv.ty=Math.min(mv.H-m,Math.max(m-256*mv.k,mv.ty))}
+function mzoomAt(px,py,f){const k0=mv.k;mv.k*=f;mclamp();const r=mv.k/k0;mv.tx=px-(px-mv.tx)*r;mv.ty=py-(py-mv.ty)*r;mclamp();mdraw()}
+function mdraw(){if(mraf)return;mraf=requestAnimationFrame(()=>{mraf=0;if(!MD)return;const {k,tx,ty}=mv;
+  $('mworld').setAttribute('transform',`matrix(${k} 0 0 ${k} ${tx} ${ty})`);
+  const z=k/mfitK, showLab=z>=2.2;
+  for(const [t,x,y] of mlabs){t.setAttribute('x',(x*k+tx).toFixed(1));t.setAttribute('y',(y*k+ty).toFixed(1));t.style.display=z<5?'':'none'}
+  for(const m of mmarks){if(!m)continue;const X=(m.p.x*k+tx).toFixed(1),Y=(m.p.y*k+ty).toFixed(1);if(m.g.style.display!=='none')m.g.setAttribute('transform',`translate(${X} ${Y})`);
+    if(m.lab){const on=m.g.style.display!=='none'&&!m.g.classList.contains('dim')&&(m.p.t==='Base'?z>=1.4:showLab);m.lab.style.display=on?'':'none';if(on){m.lab.setAttribute('x',(+X+10).toFixed(1));m.lab.setAttribute('y',(+Y+4).toFixed(1))}}}})}
+function mrender(){if(!MD)return;
+  mq=$('mq').value.trim().toLowerCase(); const hits=[];
+  for(const m of mmarks){if(!m)continue;const p=m.p;const vis=inRoute(p)&&!mhide.has(p.t);const mm=mmatch(p);
+    m.g.style.display=vis?'':'none';m.g.classList.toggle('dim',!!mq&&mm===null);m.g.classList.toggle('sel',+m.g.dataset.i===msel);
+    if(vis&&mq&&mm!==null)hits.push([+m.g.dataset.i,mm])}
+  const R=$('mres');R.hidden=!mq;
+  if(mq){hits.sort((a,b)=>MD.places[a[0]].n.localeCompare(MD.places[b[0]].n));
+    R.innerHTML=`<h3>${hits.length} match${hits.length===1?'':'es'}</h3>${hits.length?`<div class="mr">${hits.slice(0,80).map(([i,mm])=>{const p=MD.places[i];return `<button type="button" data-i="${i}">${swatch(p.t)}<span>${esc(p.n)}<small>${esc(p.t)} · ${esc(p.r)}${mm?' · '+esc(mm):''}</small></span></button>`}).join('')}</div>${hits.length>80?'<p class="empty">Showing the first 80. Narrow the search to see more.</p>':''}`:`<p class="empty">Nothing on this route matches. Try another route, turn more markers on, or search one word.</p>`}`}
+  mdetail();mcats();mdraw()}
+function mdetail(){const D2=$('mdetail');if(msel<0||!MD){return}
+  const p=MD.places[msel];const vs=vars(p);const RT=MD.routes;
+  const chips=l=>l.map(x=>`<span class="it${mq&&x.toLowerCase().includes(mq)?' hit':''}">${esc(x)}</span>`).join('');
+  const block=v=>{const f=[];if(v.lv)f.push(['Rec. level',esc(v.lv)]);if(v.g?.length)f.push(['Gather',chips(v.g)]);if(v.m?.length)f.push(['Mounts',chips(v.m)]);if(v.b?.length)f.push(['Battalions',chips(v.b)]);
+    if(v.sh){if(v.sh.i.length)f.push(['Shop items',chips(v.sh.i)]);if(v.sh.w.length)f.push(['Shop weapons',chips(v.sh.w)])}
+    for(const c of v.ch||[]){const l=[...c.i,...c.w];f.push([`${esc(c.p)} chests${c.n?' ('+c.n+')':''}`,l.length?chips(l):'<span class="z">Contents not recorded</span>'])}
+    return f.length?`<dl class="mf">${f.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`:'<p class="empty" style="margin:4px 0">No items recorded for this spot.</p>'};
+  const multi=vs.length>1;
+  D2.innerHTML=`<div class="mdh"><h2>${esc(p.n)}</h2><div class="meta" style="margin:4px 0 6px">${swatch(p.t).replace('<svg','<svg style="width:15px;height:15px;vertical-align:-2px"')} ${esc(p.t)} · ${esc(p.r||'Unknown region')}</div>
+   <div>${[...new Set(p.v.flatMap(v=>v.a))].sort().map(a=>`<span class="rt">${esc(RT[a])}</span>`).join('')}</div></div>
+   ${vs.map(v=>`<div class="mv">${multi?`<h4>${v.a.map(a=>esc(RT[a])).join(', ')}</h4>`:''}${block(v)}</div>`).join('')}`}
+function mcats(){if(!MD)return;const cnt={};for(const p of MD.places)if(inRoute(p))cnt[p.t]=(cnt[p.t]||0)+1;
+  $('mcats').innerHTML=MGROUPS.map(g=>`<div class="mcg"><h4>${g}</h4><div>${Object.keys(MCAT).filter(t=>MCAT[t][0]===g).map(t=>`<button type="button" class="mc" data-t="${esc(t)}" aria-pressed="${!mhide.has(t)}">${swatch(t)}${esc(t)} <span class="n">${cnt[t]||0}</span></button>`).join('')}</div></div>`).join('')}
+function mroutes(){$('mroutes').innerHTML=[['all','All routes'],...MD.routes.map((r,i)=>[String(i),r])].map(([k,l])=>`<button type="button" data-r="${k}" aria-pressed="${k===mroute}">${esc(l)}</button>`).join('')}
+function mselect(i,fly){msel=i;if(fly){const p=MD.places[i];const k=Math.max(mv.k,mfitK*3.2);mv.k=k;mv.tx=mv.W/2-p.x*k;mv.ty=mv.H/2-p.y*k;mclamp()}mrender();
+  if(matchMedia('(max-width:899px)').matches&&fly)$('mdetail').scrollIntoView({block:'nearest'})}
+$('mroutes').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b)return;mroute=b.dataset.r;store.set('fw-mroute',mroute);mroutes();if(msel>=0&&!inRoute(MD.places[msel]))msel=-1,$('mdetail').innerHTML='<p class="empty" style="margin:0">Tap a marker for details.</p>';mrender()});
+$('mcats').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;const t=b.dataset.t;mhide.has(t)?mhide.delete(t):mhide.add(t);store.set('fw-mhide',JSON.stringify([...mhide]));mrender()});
+$('mall').addEventListener('click',()=>{mhide.clear();store.set('fw-mhide','[]');mrender()});
+$('mnone').addEventListener('click',()=>{mhide=new Set(Object.keys(MCAT));store.set('fw-mhide',JSON.stringify([...mhide]));mrender()});
+$('mq').addEventListener('input',mrender);
+$('mres').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)mselect(+b.dataset.i,true)});
+$('mzin').addEventListener('click',()=>mzoomAt(mv.W/2,mv.H/2,1.6));$('mzout').addEventListener('click',()=>mzoomAt(mv.W/2,mv.H/2,1/1.6));$('mzfit').addEventListener('click',mfit);
+{ const box=$('mapbox'), P=new Map(); let moved=0, downMk=null, last=null;
+  const pt=e=>{const b=box.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+  box.addEventListener('pointerdown',e=>{if(e.target.closest('.mzoom')||!MD)return;box.setPointerCapture(e.pointerId);P.set(e.pointerId,pt(e));if(P.size===1){moved=0;downMk=e.target.closest('.mk')}else downMk=null;last=null;box.classList.add('drag')});
+  box.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const q=pt(e),o=P.get(e.pointerId);P.set(e.pointerId,q);
+    if(P.size===1){mv.tx+=q[0]-o[0];mv.ty+=q[1]-o[1];moved+=Math.abs(q[0]-o[0])+Math.abs(q[1]-o[1]);mclamp();mdraw()}
+    else if(P.size===2){const [a,b]=[...P.values()];const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2],d=Math.hypot(a[0]-b[0],a[1]-b[1]);moved=99;
+      if(last){mv.tx+=mid[0]-last.mid[0];mv.ty+=mid[1]-last.mid[1];mzoomAt(mid[0],mid[1],d/last.d)}last={mid,d}}});
+  const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);last=null;if(!P.size){box.classList.remove('drag');if(moved<8&&downMk)mselect(+downMk.dataset.i,false)}};
+  box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+  box.addEventListener('wheel',e=>{if(!MD)return;e.preventDefault();const [x,y]=pt(e);mzoomAt(x,y,Math.exp(-e.deltaY*(e.deltaMode?0.05:0.0018)))},{passive:false});
+  box.addEventListener('dblclick',e=>{if(e.target.closest('.mzoom'))return;const [x,y]=pt(e);mzoomAt(x,y,2)});
+  box.addEventListener('keydown',e=>{const s=60,K={ArrowLeft:[s,0],ArrowRight:[-s,0],ArrowUp:[0,s],ArrowDown:[0,-s]};
+    if(K[e.key]){mv.tx+=K[e.key][0];mv.ty+=K[e.key][1];mclamp();mdraw();e.preventDefault()}else if(e.key==='+'||e.key==='='){mzoomAt(mv.W/2,mv.H/2,1.4);e.preventDefault()}else if(e.key==='-'){mzoomAt(mv.W/2,mv.H/2,1/1.4);e.preventDefault()}});
+  new ResizeObserver(()=>{if(MD&&msize()){if(!mfitted)mfit();else{mclamp();mdraw()}}}).observe(box);
+}
 
 /* pale raven view */
 const RV=JSON.parse(document.getElementById('raven').textContent), RN=Object.keys(RV);
@@ -320,10 +438,10 @@ $('rroster').addEventListener('click',e=>{const b=e.target.closest('button[data-
 $('rq').addEventListener('input',()=>{const q=$('rq').value.trim().toLowerCase();const m=RN.filter(n=>n.toLowerCase().startsWith(q));if(q&&m.length===1){rcur=m[0];store.set('fw-raven',rcur)}raven()});
 
 /* routing */
-const VIEWS=['units','gifts','classes','raven','notes'];
-function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'units';for(const x of VIEWS){$('v-'+x).hidden=x!==v}for(const a of document.querySelectorAll('.tabs a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v),a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
+const VIEWS=['units','gifts','map','raven','notes'];
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'units';if(v==='map')mapInit();for(const x of VIEWS){$('v-'+x).hidden=x!==v}for(const a of document.querySelectorAll('.tabs a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v),a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
 addEventListener('hashchange',route);
-const SEARCH={units:'q',gifts:'gq',raven:'rq'};
+const SEARCH={units:'q',gifts:'gq',map:'mq',raven:'rq'};
 const curView=()=>VIEWS.find(x=>!$('v-'+x).hidden);
 function focusSearch(id){const el=$(id);el.focus({preventScroll:true});
   const navH=document.querySelector('.tabs').getBoundingClientRect().bottom, r=el.getBoundingClientRect();
@@ -335,7 +453,7 @@ const MAC=/Mac|iPhone|iPad/.test(navigator.userAgentData?.platform||navigator.pl
 if(MAC)for(const k of document.querySelectorAll('.kb'))k.textContent='⌘ /';
 addEventListener('keydown',e=>{if(!(MAC?e.metaKey:e.ctrlKey)||e.altKey||!(e.key==='/'||e.code==='Slash'))return;e.preventDefault();
   let v=curView();if(!SEARCH[v]){v='units';history.pushState(null,'','#units');route()}const el=$(SEARCH[v]);focusSearch(SEARCH[v]);el.select()});
-renderUnit();gifts();classes();raven();route();
+renderUnit();gifts();raven();route();
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
